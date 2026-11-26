@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>서향집</title>
+<meta name="theme-color" content="#000000">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Seohyang">
 <link href="https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -193,8 +200,14 @@ button:focus,button:hover{outline:none;background:var(--gy);color:#000;text-shad
   /* 게임 */
   .bar{font-size:3.3cqw;line-height:1.6;padding:.3em .5em;flex-wrap:wrap;gap:.3em}
   .bar button{padding:.5em .7em;min-height:44px;display:inline-flex;align-items:center}
-  #win{margin:0;border:0}
-  #tbox{margin:2.5cqw;padding:3cqw 3.5cqw;font-size:4.1cqw;min-height:9em;border-width:.5cqw}
+  /* 그림칸과 글자칸을 위아래 반반으로. 그림은 1200x670이라
+     cover로 채우면 좌우가 잘려 29%만 보였다. contain으로 전체를 보여준다. */
+  #win{margin:0;border:0;padding:0;display:flex;flex-direction:column;justify-content:flex-start}
+  #cg{position:relative;inset:auto;flex:0 0 50%;width:100%;height:auto;min-height:0;
+      object-fit:contain;background:#000;border-bottom:.5cqw double var(--gy);transition:opacity .9s}
+  #cg:not(.on){display:none}
+  #tbox{flex:1;min-height:0;overflow-y:auto;margin:0;border:0;border-top:0;
+        padding:3.5cqw 4cqw;font-size:4.1cqw;background:rgba(0,0,0,.92)}
   #tbox #choices{margin-top:2cqw}
   #choices button{padding:.45em .6em;margin:.7cqw 0;min-height:44px}
   #more{right:5cqw;bottom:2cqw;font-size:4cqw}
@@ -298,7 +311,7 @@ button:focus,button:hover{outline:none;background:var(--gy);color:#000;text-shad
         <div id="fin"><img class="bg" id="imgFin" alt=""><div class="ph" id="finph"></div><div class="redov"></div><div class="stxt"><div id="ft"></div></div></div>
       </div>
       <span id="more" class="blink">▼</span></div>
-    <div class="bar"><span><span data-i18n="k0">SPACE·클릭 다음</span> &nbsp; <button data-key="f" data-i18n="kf">F 수치</button><button data-key="r" data-i18n="kr">R 검수</button><button data-key="o" data-i18n="kopt">O 옵션</button><button data-key="q" data-i18n="kq">Q 타이틀</button></span><span id="rv"></span></div>
+    <div class="bar"><span><span data-i18n="k0">SPACE·클릭 다음</span> &nbsp; <button data-key="f" data-i18n="kf">F 수치</button><button data-key="r" data-i18n="kr">R 검수</button><button data-key="o" data-i18n="kopt">O 옵션</button><button data-key="q" data-i18n="kq">Q 타이틀</button><button data-key="fs" data-i18n="kfs">⛶ 전체화면</button></span><span id="rv"></span></div>
     <div id="stillov" class="overlay"><div class="still" id="stillovSlot"></div></div>
     <div id="card" class="overlay"><div id="cardnum"></div><div class="cardsub">· · ·</div></div>
     <div id="flags" class="panel"></div>
@@ -900,7 +913,7 @@ const UI = {
   m5: '5. Still Preview <span style="opacity:.6">(dev)</span>', m6: '6. Chapter Select <span style="opacity:.6">(dev)</span>',
   foot: 'v0.8 · 11 chapters · 3 endings',
   sunset: 'SUNSET', midnight: 'MIDNIGHT',
-  k0: 'SPACE·CLICK next', kf: 'F stats', kr: 'R review', kopt: 'O options', kq: 'Q title',
+  k0: 'SPACE·CLICK next', kf: 'F stats', kr: 'R review', kopt: 'O options', kq: 'Q title', kfs: '⛶ Fullscreen',
   optH2: '[ OPTIONS ]', opthint: 'O · ESC to close',
   quit: 'Return to the title screen?<br><small>Progress is saved at the start of this chapter.</small>',
   yes: 'Y Yes', no: 'N No', again: '1. Play Again', totitle: '2. Title Screen',
@@ -910,11 +923,18 @@ const UI = {
   stl1: 'STILL 01 · Cover — Juwon', stl2: 'STILL 02 · The West-Facing House and a Cigarette',
   back: '◀ Back', optH: 'Options'
 };
+/* 폰·태블릿에서는 키 이름 대신 터치 기준으로 적는다 */
+const TOUCH = matchMedia('(hover:none) and (pointer:coarse)').matches;
+const TOUCH_UI = {
+  ko: { k0:'화면을 눌러 다음', kf:'수치', kr:'검수', kopt:'옵션', kq:'타이틀', kfs:'⛶ 전체화면' },
+  en: { k0:'TAP to continue', kf:'Stats', kr:'Review', kopt:'Options', kq:'Title', kfs:'⛶ Fullscreen' }
+};
 function applyLang(){
   document.documentElement.lang = OPT.lang;
   document.querySelectorAll('[data-i18n]').forEach(el => {
+    const k = el.dataset.i18n;
     if (el.dataset.ko == null) el.dataset.ko = el.innerHTML;
-    el.innerHTML = OPT.lang === 'en' ? UI[el.dataset.i18n] : el.dataset.ko;
+    el.innerHTML = (TOUCH && TOUCH_UI[OPT.lang][k]) || (OPT.lang === 'en' ? UI[k] : el.dataset.ko);
   });
 }
 function renderOpts(focus, sel = '#optRows'){
@@ -1019,6 +1039,16 @@ function typeTick(ch){
   const now = performance.now();
   if (now - lastTick < 45) return;
   lastTick = now; sfx('type');
+}
+
+/* ---------- 전체화면 ---------- */
+const FS_OK = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+function toggleFs(){
+  const d = document, r = d.documentElement;
+  try {
+    if (d.fullscreenElement || d.webkitFullscreenElement) (d.exitFullscreen || d.webkitExitFullscreen).call(d);
+    else (r.requestFullscreen || r.webkitRequestFullscreen).call(r);
+  } catch(e){}
 }
 
 function show(v){
@@ -1329,7 +1359,7 @@ document.querySelectorAll('[data-q]').forEach(b => b.addEventListener('click', e
 /* ---------- 입력 ---------- */
 document.querySelectorAll('.bar button[data-key]').forEach(b => b.addEventListener('click', e => {
   e.stopPropagation();
-  ({ f:toggleFlags, r:toggleReview, o:toggleOpts, q:openQuit })[b.dataset.key]();
+  ({ f:toggleFlags, r:toggleReview, o:toggleOpts, q:openQuit, fs:toggleFs })[b.dataset.key]();
   b.blur();
 }));
 $('#game').addEventListener('click', e => {
@@ -1412,6 +1442,7 @@ function i18nAudit(){
 window.i18nAudit = i18nAudit;
 
 $('#imgSun').src = IMG.sunset; $('#imgNight').src = IMG.night; $('#imgClimax').src = IMG.climax;
+if (!FS_OK) $('.bar button[data-key="fs"]').style.display = 'none';   /* 아이폰 사파리는 전체화면 API가 없다 */
 applyLang(); renderStills(); refreshTitle(); runBoot();
 </script>
 </body>
