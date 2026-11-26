@@ -856,7 +856,7 @@ let view = 'boot';
 const bgm = new Audio('audio/Midnight_at_the_Villa.mp3');
 bgm.loop = true; bgm.volume = .6;
 let bgmFade = null;
-const BGM_FULL = .6, BGM_LOW = .25;
+const BGM_FULL = .6, BGM_LOW = .3;   /* 플레이 중은 타이틀의 50% */
 function playBgm(vol = BGM_FULL){
   if (!OPT.music) return;
   clearInterval(bgmFade);
@@ -870,7 +870,7 @@ function playBgm(vol = BGM_FULL){
 /* 장별 음악: 1~2장은 작게 이어서, 3~10장은 끄고, 11장부터 다시 */
 function chapterBgm(n){
   if (n <= 2) playBgm(BGM_LOW);
-  else if (n === 11) playBgm(BGM_FULL);
+  else if (n === 11) playBgm(BGM_LOW);
   else stopBgm();
 }
 function stopBgm(){
