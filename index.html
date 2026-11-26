@@ -74,6 +74,13 @@ button:focus,button:hover{outline:none;background:var(--gy);color:#000;text-shad
 #quit{top:50%;left:50%;transform:translate(-50%,-50%);text-align:center}
 #quit small{color:var(--dg)}
 #quit div{margin-top:1.2cqw;display:flex;gap:2cqw;justify-content:center}
+#flags div{display:flex;justify-content:space-between;gap:2.5em}
+#gopts{top:50%;left:50%;transform:translate(-50%,-50%);min-width:46cqw;font-size:1.8cqw;line-height:1.9}
+#gopts h4{margin:0 0 .5em;color:var(--wh);font-weight:400}
+#gopts .rows button{display:block;width:100%;margin:.15cqw 0}
+#gopts .hint{color:var(--dg);font-size:1.4cqw;margin-top:1cqw;text-align:right}
+.bar button{padding:0 .5em;color:#000;text-shadow:none}
+.bar button:focus,.bar button:hover{background:#000;color:var(--gy)}
 /* generic list screens */
 .list{flex-direction:column;padding:4cqw 6cqw}
 .list h2{margin:0 0 2cqw;font-weight:400;color:var(--wh);font-size:2.6cqw}
@@ -209,12 +216,13 @@ button:focus,button:hover{outline:none;background:var(--gy);color:#000;text-shad
         <div id="fin"><img class="bg" id="imgFin" alt=""><div class="ph" id="finph"></div><div class="redov"></div><div class="stxt"><div id="ft"></div></div></div>
       </div>
       <span id="more" class="blink">▼</span></div>
-    <div class="bar"><span data-i18n="keys">SPACE·클릭 다음 &nbsp; F 수치 &nbsp; R 검수 &nbsp; Q 타이틀</span><span id="rv"></span></div>
+    <div class="bar"><span><span data-i18n="k0">SPACE·클릭 다음</span> &nbsp; <button data-key="f" data-i18n="kf">F 수치</button><button data-key="r" data-i18n="kr">R 검수</button><button data-key="o" data-i18n="kopt">O 옵션</button><button data-key="q" data-i18n="kq">Q 타이틀</button></span><span id="rv"></span></div>
     <div id="stillov" class="overlay"><div class="still" id="stillovSlot"></div></div>
     <div id="card" class="overlay"><div id="cardnum"></div><div class="cardsub">· · ·</div></div>
     <div id="flags" class="panel"></div>
     <div id="quit" class="panel"><span data-i18n="quit">타이틀로 돌아갈까요?<br><small>진행은 이 장의 처음으로 저장돼요.</small></span>
       <div><button data-q="y" data-i18n="yes">Y 예</button><button data-q="n" data-i18n="no">N 아니오</button></div></div>
+    <div id="gopts" class="panel"><h4 data-i18n="optH2">[ 옵션 ]</h4><div class="rows" id="goptRows"></div><div class="hint" data-i18n="opthint">O · ESC 닫기</div></div>
   </div>
 
   <div id="proto" class="view list">
@@ -585,10 +593,18 @@ const HK_NAME = { coat:'외투 주머니', bag:'증거품 봉투', drawer:'서�
    - EN: 한국어 원문 → 영어 (원문 문장을 그대로 키로 씀)
    - UI: 화면 고정 문구 (data-i18n)
    ========================================================= */
-const OPT = Object.assign({ lang: /^ko/i.test(navigator.language || '') ? 'ko' : 'en', speed:'normal', music:true, sfx:true },
+const OPT = Object.assign({ lang:'ko', speed:'normal', music:true, sfx:true },
   (() => { try { return JSON.parse(localStorage.getItem('seohyang_opts')) || {}; } catch(e){ return {}; } })());
 const saveOpt = () => { try { localStorage.setItem('seohyang_opts', JSON.stringify(OPT)); } catch(e){} };
-const T = k => (OPT.lang === 'en' && EN[k] != null) ? EN[k] : k;
+const i18nSeen = new Set();
+const T = k => {
+  if (OPT.lang !== 'en') return k;
+  if (EN[k] != null) return EN[k];
+  if (typeof k === 'string' && /[가-힣]/.test(k) && !i18nSeen.has(k)){
+    i18nSeen.add(k); console.warn('[i18n] 영어 번역 누락:', k);
+  }
+  return k;
+};
 const U = (ko, en) => OPT.lang === 'en' ? en : ko;
 const SPEED = { slow:2, normal:1, fast:.5, instant:0 };
 const typeMs = () => SPEED[OPT.speed] ? (OPT.lang === 'en' ? 14 : 30) * SPEED[OPT.speed] : 0;
@@ -802,7 +818,8 @@ const UI = {
   m5: '5. Still Preview <span style="opacity:.6">(dev)</span>', m6: '6. Chapter Select <span style="opacity:.6">(dev)</span>',
   foot: 'v0.8 · 11 chapters · 3 endings',
   sunset: 'SUNSET', midnight: 'MIDNIGHT',
-  keys: 'SPACE·CLICK next &nbsp; F stats &nbsp; R review &nbsp; Q title',
+  k0: 'SPACE·CLICK next', kf: 'F stats', kr: 'R review', kopt: 'O options', kq: 'Q title',
+  optH2: '[ OPTIONS ]', opthint: 'O · ESC to close',
   quit: 'Return to the title screen?<br><small>Progress is saved at the start of this chapter.</small>',
   yes: 'Y Yes', no: 'N No', again: '1. Play Again', totitle: '2. Title Screen',
   chselH: 'Chapter Select (dev)', chselN: 'Stats start at 0 and are not saved.',
@@ -818,14 +835,14 @@ function applyLang(){
     el.innerHTML = OPT.lang === 'en' ? UI[el.dataset.i18n] : el.dataset.ko;
   });
 }
-function renderOpts(focus){
+function renderOpts(focus, sel = '#optRows'){
   const rows = [
     ['lang',  '언어 Language', { ko:'한국어', en:'English' }],
     ['speed', U('글자 속도','Text speed'), { slow:U('느림','Slow'), normal:U('보통','Normal'), fast:U('빠름','Fast'), instant:U('즉시','Instant') }],
     ['music', U('음악','Music'), { true:U('켜기','On'), false:U('끄기','Off') }],
     ['sfx',   U('효과음','Sound effects'), { true:U('켜기','On'), false:U('끄기','Off') }]
   ];
-  const box = $('#optRows'); box.innerHTML = '';
+  const box = $(sel); box.innerHTML = '';
   rows.forEach(([key, name, vals], i) => {
     const b = document.createElement('button');
     b.textContent = (i+1) + '. ' + name + '  ◀ ' + vals[OPT[key]] + ' ▶';
@@ -834,10 +851,14 @@ function renderOpts(focus){
       const ks = Object.keys(vals), cur = ks.indexOf(String(OPT[key]));
       let v = ks[(cur + 1) % ks.length]; if (key === 'music' || key === 'sfx') v = v === 'true';
       OPT[key] = v; saveOpt();
-      if (key === 'lang') applyLang();
-      if (key === 'music') v ? playBgm() : stopBgm();
+      if (key === 'lang'){ applyLang(); if (view === 'game') redrawText(); }
+      if (key === 'music'){
+        if (!v) stopBgm();
+        else if (view === 'game') chapterBgm(CHAPTERS[S.ch].n);
+        else playBgm();
+      }
       if (key === 'sfx' && v) sfx('pick');
-      renderOpts(i);
+      renderOpts(i, sel);
     };
     box.appendChild(b);
   });
@@ -856,7 +877,7 @@ let view = 'boot';
 const bgm = new Audio('audio/Midnight_at_the_Villa.mp3');
 bgm.loop = true; bgm.volume = .6;
 let bgmFade = null;
-const BGM_FULL = .6, BGM_LOW = .3;   /* 플레이 중은 타이틀의 50% */
+const BGM_FULL = .6, BGM_LOW = .03;  /* 플레이 중은 타이틀의 5% (-26dB) */
 function playBgm(vol = BGM_FULL){
   if (!OPT.music) return;
   clearInterval(bgmFade);
@@ -903,9 +924,19 @@ function sfx(kind){
       o.connect(g); g.connect(actx.destination);
       o.start(t + start); o.stop(t + start + dur + .02);
     };
+    if (kind === 'type') tone(1250 + Math.random()*450, 0, .012, 'square', .012);
     if (kind === 'pick'){ tone(660, 0, .06, 'square', .06); tone(990, .06, .09, 'square', .05); }
     if (kind === 'chapter'){ tone(110, 0, 1.2, 'triangle', .22); tone(165, .05, 1.0, 'sine', .1); tone(220, .1, .8, 'sine', .05); }
   } catch(e){}
+}
+
+/* 글자 찍히는 소리: 공백은 건너뛰고, 아무리 빨라도 45ms에 한 번만 */
+let lastTick = 0;
+function typeTick(ch){
+  if (!ch || /\s/.test(ch)) return;
+  const now = performance.now();
+  if (now - lastTick < 45) return;
+  lastTick = now; sfx('type');
 }
 
 function show(v){
@@ -967,7 +998,7 @@ $('#file').addEventListener('change', e => {
 });
 
 /* ---------- 게임 상태 ---------- */
-const S = { ch:0, queue:[], flags:{}, mode:'text', typing:false, review:false, after:null, target:null, preview:false, choiceBox:null };
+const S = { ch:0, queue:[], flags:{}, mode:'text', typing:false, review:false, after:null, target:null, preview:false, choiceBox:null, curOpts:null, src:null };
 const fresh = () => ({ family:0, doubt:0, lure:0, resign:0, hk:null });
 let tTimer = null, full = '', isDraft = false;
 
@@ -1085,7 +1116,7 @@ function renderTxt(str){
 }
 function showText(it, after){
   S.mode = after ? 'choice-typing' : 'text';
-  full = T(it.t); isDraft = !!it.draft; S.after = after || null;
+  S.src = it.t; full = T(it.t); isDraft = !!it.draft; S.after = after || null;
   $('#choices').innerHTML = ''; $('#lch').innerHTML = ''; $('#more').style.display = 'none';
   S.target = it.side ? setSide(it.side, it.img) : $('#txt');
   S.target.classList.toggle('prompt', !!after);
@@ -1093,21 +1124,31 @@ function showText(it, after){
   let i = 0; S.typing = true; renderTxt('');
   clearInterval(tTimer);
   const ms = typeMs(); if (!ms) return finishType();
-  tTimer = setInterval(() => { i++; renderTxt(full.slice(0, i)); if (i >= full.length) finishType(); }, ms);
+  tTimer = setInterval(() => {
+    i++; renderTxt(full.slice(0, i)); typeTick(full[i-1]);
+    if (i >= full.length) finishType();
+  }, ms);
 }
 function finishType(){
   clearInterval(tTimer); S.typing = false; renderTxt(full);
   if (S.after){ const f = S.after; S.after = null; f(); }
   else $('#more').style.display = 'block';
 }
+function choiceLabel(o, k){ return (k+1) + ') ' + T(typeof o.label === 'function' ? o.label(S) : o.label); }
+function redrawText(){
+  if (S.src != null && !S.typing && S.target){ full = T(S.src); renderTxt(full); }
+  if (S.mode === 'choice' && S.choiceBox && S.curOpts){
+    [...S.choiceBox.children].forEach((b, k) => { b.textContent = choiceLabel(S.curOpts[k], k); });
+  }
+}
 function showChoice(it){
   showText({ t:it.choice, side:it.side }, () => {
     S.mode = 'choice';
     const box = it.side ? $('#lch') : $('#choices');
-    S.choiceBox = box; box.innerHTML = '';
+    S.choiceBox = box; S.curOpts = it.options; box.innerHTML = '';
     it.options.forEach((o, k) => {
       const b = document.createElement('button');
-      b.textContent = (k+1) + ') ' + T(typeof o.label === 'function' ? o.label(S) : o.label);
+      b.textContent = choiceLabel(o, k);
       b.onclick = e => { e.stopPropagation(); pick(o); };
       box.appendChild(b);
     });
@@ -1118,39 +1159,33 @@ function pick(o){
   sfx('pick');
   for (const k in (o.add||{})) S.flags[k] = (S.flags[k]||0) + o.add[k];
   if (o.set) Object.assign(S.flags, o.set);
-  $('#choices').innerHTML = ''; $('#lch').innerHTML = ''; S.choiceBox = null;
+  $('#choices').innerHTML = ''; $('#lch').innerHTML = ''; S.choiceBox = null; S.curOpts = null;
   S.queue.unshift(...(o.then||[]));
   if ($('#flags').classList.contains('on')) renderFlags();
   next();
 }
 function advance(){
+  if (goptsOn()) return;
   if (S.mode === 'card'){ $('#card').classList.remove('on'); S.mode = 'text'; return next(); }
   if (S.mode === 'still'){ $('#stillov').classList.remove('on'); S.mode = 'text'; return next(); }
   if (S.typing) return finishType();
   if (S.mode === 'choice') return;
   next();
 }
+const FLAG_DEF = [
+  ['family', '형사 · 가정',   'Detective · Family'],
+  ['doubt',  '형사 · 의심',   'Detective · Doubt'],
+  ['lure',   '형사 · 끌림',   'Detective · Pull'],
+  ['hk',     '형사 · 손수건', 'Detective · Handkerchief'],
+  ['resign', '남자 · 체념',   'Man · Resignation']
+];
+const flagVal = (k, f) => k === 'hk' ? (f.hk ? T(HK_NAME[f.hk]) : '-') : f[k];
 function flagRows(){
   const f = S.flags;
-  const hk = f.hk ? T(HK_NAME[f.hk]) : '-';
-  return OPT.lang === 'en'
-    ? `<div><span>Detective · Family</span><span>${f.family}</span></div>
-          <div><span>Detective · Doubt</span><span>${f.doubt}</span></div>
-          <div><span>Detective · Pull</span><span>${f.lure}</span></div>
-          <div><span>Detective · Handkerchief</span><span>${hk}</span></div>
-          <div><span>Man · Resignation</span><span>${f.resign}</span></div>`
-    : `<div><span>형사 · 가정</span><span>${f.family}</span></div>
-          <div><span>형사 · 의심</span><span>${f.doubt}</span></div>
-          <div><span>형사 · 끌림</span><span>${f.lure}</span></div>
-          <div><span>형사 · 손수건</span><span>${hk}</span></div>
-          <div><span>남자 · 체념</span><span>${f.resign}</span></div>`;
+  return FLAG_DEF.map(([k, ko, en]) => `<div><span>${U(ko, en)}</span><span>${flagVal(k, f)}</span></div>`).join('');
 }
 function renderFlags(){
-  const f = S.flags;
-  const hk = f.hk ? T(HK_NAME[f.hk]) : '-';
-  $('#flags').innerHTML = OPT.lang === 'en'
-    ? `<h4>[ CURRENT STATS ]</h4>Detective — Family ${f.family} · Doubt ${f.doubt} · Pull ${f.lure}<br>Handkerchief: ${hk}<br>Man — Resignation ${f.resign}`
-    : `<h4>[ 현재 수치 ]</h4>형사 가정 ${f.family} · 의심 ${f.doubt} · 끌림 ${f.lure}<br>손수건 ${hk}<br>남자 체념 ${f.resign}`;
+  $('#flags').innerHTML = `<h4>[ ${U('현재 수치','CURRENT STATS')} ]</h4>` + flagRows();
 }
 function toggleFlags(){ renderFlags(); $('#flags').classList.toggle('on'); }
 function toggleReview(){
@@ -1158,6 +1193,10 @@ function toggleReview(){
   if (!S.typing && S.mode === 'text' && S.target) renderTxt(full);
 }
 function openQuit(){ $('#quit').classList.add('on'); $('#quit button').focus(); }
+const goptsOn = () => $('#gopts').classList.contains('on');
+function openOpts(){ $('#gopts').classList.add('on'); renderOpts(0, '#goptRows'); }
+function closeOpts(){ $('#gopts').classList.remove('on'); }
+function toggleOpts(){ goptsOn() ? closeOpts() : openOpts(); }
 function closeQuit(){ $('#quit').classList.remove('on'); }
 
 function renderEndings(){
@@ -1206,6 +1245,11 @@ document.querySelectorAll('[data-q]').forEach(b => b.addEventListener('click', e
 }));
 
 /* ---------- 입력 ---------- */
+document.querySelectorAll('.bar button[data-key]').forEach(b => b.addEventListener('click', e => {
+  e.stopPropagation();
+  ({ f:toggleFlags, r:toggleReview, o:toggleOpts, q:openQuit })[b.dataset.key]();
+  b.blur();
+}));
 $('#game').addEventListener('click', e => {
   if (e.target.closest('button') || e.target.closest('.panel')) return;
   advance();
@@ -1220,7 +1264,9 @@ document.addEventListener('keydown', e => {
 
   if (k === 'ArrowDown' || k === 'ArrowUp'){
     const scope = view === 'game'
-      ? ($('#quit').classList.contains('on') ? $('#quit') : (S.choiceBox || $('#choices')))
+      ? (goptsOn() ? $('#goptRows')
+        : $('#quit').classList.contains('on') ? $('#quit')
+        : (S.choiceBox || $('#choices')))
       : $('#'+view);
     const bs = [...scope.querySelectorAll('button')]; if (!bs.length) return;
     let i = bs.indexOf(document.activeElement);
@@ -1229,11 +1275,18 @@ document.addEventListener('keydown', e => {
   }
 
   if (view === 'game'){
+    if (goptsOn()){
+      if (k==='o'||k==='O'||k==='Escape'){ closeOpts(); return; }
+      if (/^[1-4]$/.test(k)){ const b = $('#goptRows').children[+k-1]; if (b) b.click(); return; }
+      if (k === ' ') e.preventDefault();
+      return;
+    }
     if ($('#quit').classList.contains('on')){
       if (k==='y'||k==='Y') $('#quit [data-q="y"]').click();
       if (k==='n'||k==='N'||k==='Escape') closeQuit();
       return;
     }
+    if (k==='o'||k==='O') return toggleOpts();
     if (k==='f'||k==='F') return toggleFlags();
     if (k==='r'||k==='R') return toggleReview();
     if (k==='q'||k==='Q'||k==='Escape') return openQuit();
@@ -1260,6 +1313,22 @@ document.addEventListener('keydown', e => {
 });
 
 document.addEventListener('keyup', e => { if (e.key === ' ' && view === 'game') e.preventDefault(); }, true);
+/* ---------- 그림 미리 받기 ---------- */
+const preloaded = Object.values(IMG).map(src => { const i = new Image(); i.src = src; return i; });
+
+/* ---------- 번역 점검 (콘솔에서 i18nAudit()) ---------- */
+function i18nAudit(){
+  const miss = [], add = v => { if (typeof v === 'string' && /[가-힣]/.test(v) && EN[v] == null && !miss.includes(v)) miss.push(v); };
+  const item = it => { if (typeof it === 'string') return add(it); if (!it) return; add(it.t); add(it.choice);
+    (it.options || []).forEach(o => { if (typeof o.label === 'string') add(o.label); (o.then || []).forEach(item); }); };
+  CHAPTERS.forEach(c => { try { (typeof c.items === 'function' ? c.items({ flags:fresh() }) : c.items).forEach(item); } catch(e){} });
+  [1,2,3].forEach(d => [true,false].forEach(A => { try { EPI[d](A, fresh()).forEach(item); } catch(e){} }));
+  [ET, MT, HK_NAME].forEach(o => Object.values(o).forEach(add));
+  console.log('[i18n] 영어 번역 누락 ' + miss.length + '건', miss);
+  return miss;
+}
+window.i18nAudit = i18nAudit;
+
 $('#imgSun').src = IMG.sunset; $('#imgNight').src = IMG.night; $('#imgClimax').src = IMG.climax;
 applyLang(); renderStills(); refreshTitle(); runBoot();
 </script>
