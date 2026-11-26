@@ -166,6 +166,88 @@ button:focus,button:hover{outline:none;background:var(--gy);color:#000;text-shad
 #cg.on{opacity:1}
 #tbox{position:relative;z-index:1;margin:1.6cqw;background:rgba(0,0,0,.84);border:.3cqw solid var(--gy);padding:1.3cqw 2cqw;font-size:1.85cqw;line-height:1.75;min-height:7.5em}
 #tbox #choices{margin-top:.8cqw}
+
+/* =========================================================
+   폰 대응
+   - 세로: CRT 8:5 틀을 버리고 화면을 꽉 채운다. cqw가 화면 너비 기준이라
+     틀 비율만 풀면 글자는 그대로 작으므로, 글자 크기를 약 2배로 올린다.
+   - 터치 버튼은 최소 44px (애플 HIG)
+   - 11장 분할 화면은 좌우 대신 위아래
+   ========================================================= */
+@media (orientation:portrait) and (max-width:860px){
+  body{align-items:stretch;justify-content:stretch}
+  #crt{width:100vw;height:100vh;height:100dvh;max-width:none;aspect-ratio:auto;border-radius:0;box-shadow:none}
+  #crt::before{display:none}                 /* 비네트가 작은 화면에선 글자를 먹는다 */
+  .view{font-size:4.2cqw;line-height:1.75}
+
+  /* 타이틀: 글자판을 아래로 깔고 그림을 위로 */
+  #title{align-items:flex-end}
+  #title .tbg{object-position:58% center}
+  #title .tshade{background:linear-gradient(0deg,rgba(0,0,0,.94) 0%,rgba(0,0,0,.82) 45%,rgba(0,0,0,.28) 72%,transparent 100%)}
+  #title .tbox{width:100%;padding:6cqw 6cqw 8cqw}
+  #title h1{font-size:15cqw}
+  #title .sub{font-size:3.2cqw;margin:1cqw 0 5cqw .3cqw}
+  #title .menu button{margin:.6cqw 0;padding:.5em .6em;min-height:44px}
+  #title .foot{font-size:3cqw;margin-top:5cqw}
+
+  /* 게임 */
+  .bar{font-size:3.3cqw;line-height:1.6;padding:.3em .5em;flex-wrap:wrap;gap:.3em}
+  .bar button{padding:.5em .7em;min-height:44px;display:inline-flex;align-items:center}
+  #win{margin:0;border:0}
+  #tbox{margin:2.5cqw;padding:3cqw 3.5cqw;font-size:4.1cqw;min-height:9em;border-width:.5cqw}
+  #tbox #choices{margin-top:2cqw}
+  #choices button{padding:.45em .6em;margin:.7cqw 0;min-height:44px}
+  #more{right:5cqw;bottom:2cqw;font-size:4cqw}
+  #cardnum{font-size:26cqw}
+  #card .cardsub{font-size:3.4cqw}
+
+  /* 패널 */
+  #flags{top:3cqw;left:3cqw;right:3cqw;font-size:3.6cqw;padding:3cqw}
+  #quit{width:88cqw;padding:4cqw;font-size:4cqw}
+  #quit small{font-size:3.2cqw}
+  #quit div{gap:3cqw}
+  #quit button{padding:.5em .9em;min-height:44px}
+  #gopts{width:92cqw;min-width:0;padding:4cqw;font-size:4cqw}
+  #gopts .rows button{padding:.5em .6em;margin:.6cqw 0;min-height:44px}
+  #gopts .hint{font-size:3cqw}
+
+  /* 11장 분할: 위아래 */
+  #split{flex-direction:column}
+  #hr{border-left:0;border-top:.5cqw double var(--gy)}
+  .stxt{left:2.5cqw;right:2.5cqw;bottom:2.5cqw;padding:2.5cqw;font-size:3.5cqw;border-width:.4cqw}
+  .stag{font-size:2.9cqw}
+  .sch button{padding:.45em .6em;min-height:44px}
+
+  /* 목록 화면 */
+  .list{padding:6cqw 5cqw}
+  .list h2{font-size:6cqw;margin-bottom:4cqw}
+  .list .rows div{padding:1cqw 0}
+  .list .back{padding:.5em .8em;min-height:44px}
+  #stills .slots{flex-direction:column}
+  #stills .note,#chsel .note{font-size:3.2cqw !important}
+  #chsel #chRows{grid-template-columns:1fr !important}
+  #proto .rows{margin:3cqw 0 5cqw}
+  #proto button{padding:.5em .8em;min-height:44px}
+  #boot{font-size:3.4cqw;padding:6cqw 5cqw}
+  #warn{gap:4cqw}
+  #warn .box{padding:6cqw 5cqw;max-width:88%}
+  .ph{font-size:3.2cqw}
+  .ph b{font-size:4cqw}
+}
+
+/* 폰 가로: 틀만 꽉 채우고 글자는 조금만 올린다 */
+@media (orientation:landscape) and (max-height:520px){
+  #crt{width:100vw;height:100vh;height:100dvh;max-width:none;aspect-ratio:auto;border-radius:0;box-shadow:none}
+  .view{font-size:2.3cqw}
+  #tbox{font-size:2.2cqw;min-height:6em;margin:1.2cqw;padding:1.2cqw 1.8cqw}
+  .bar{font-size:1.9cqw;line-height:1.7}
+  .bar button{padding:.35em .7em;min-height:34px;display:inline-flex;align-items:center}
+  .stxt{font-size:2cqw}
+  #flags,#gopts{font-size:2.1cqw}
+  #gopts .rows button,#choices button,.sch button,.list .back{min-height:34px}
+  .list h2{font-size:3.2cqw}
+  #cardnum{font-size:12cqw}
+}
 </style>
 </head>
 <body>
