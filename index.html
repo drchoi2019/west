@@ -316,9 +316,7 @@ button:focus,button:hover{outline:none;background:var(--gy);color:#000;text-shad
         <button data-act="new" data-i18n="m1">1. 처음부터</button>
         <button data-act="cont" id="contBtn" data-i18n="m2">2. 이어하기</button>
         <button data-act="end" data-i18n="m3">3. 엔딩 목록</button>
-        <button data-act="opt" data-i18n="m4">4. 옵션 / Options</button>
-        <button data-act="stl" data-i18n="m5">5. 스틸 미리보기 <span style="opacity:.6">(제작용)</span></button>
-        <button data-act="chsel" data-i18n="m6">6. 장 선택 <span style="opacity:.6">(제작용)</span></button>
+        <button data-act="opt" data-i18n="m4">4. 옵션</button>
       </div>
       <div class="foot" data-i18n="foot">v0.8 · 전체 11장 · 엔딩 3종</div>
     </div>
@@ -943,7 +941,6 @@ const UI = {
   warn: 'This story contains domestic violence, strangulation,<br>self-harm, and a death by gunshot.',
   anykey: '[ PRESS ANY KEY ]',
   m1: '1. New Game', m2: '2. Continue', m3: '3. Endings', m4: '4. Options',
-  m5: '5. Still Preview <span style="opacity:.6">(dev)</span>', m6: '6. Chapter Select <span style="opacity:.6">(dev)</span>',
   foot: 'v0.8 · 11 chapters · 3 endings',
   sunset: 'SUNSET', midnight: 'MIDNIGHT',
   k0: 'SPACE·CLICK next', kf: 'F stats', kr: 'R review', kopt: 'O options', kq: 'Q title', kfs: '⛶ Fullscreen',
@@ -972,7 +969,7 @@ function applyLang(){
 }
 function renderOpts(focus, sel = '#optRows'){
   const rows = [
-    ['lang',  '언어 Language', { ko:'한국어', en:'English' }],
+    ['lang',  U('언어','Language'), { ko:'한국어', en:'English' }],
     ['speed', U('글자 속도','Text speed'), { slow:U('느림','Slow'), normal:U('보통','Normal'), fast:U('빠름','Fast'), instant:U('즉시','Instant') }],
     ['music', U('음악','Music'), { true:U('켜기','On'), false:U('끄기','Off') }],
     ['sfx',   U('효과음','Sound effects'), { true:U('켜기','On'), false:U('끄기','Off') }]
