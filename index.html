@@ -174,7 +174,7 @@ button:focus,button:hover{outline:none;background:var(--gy);color:#000;text-shad
 #tbox{position:relative;z-index:1;margin:1.6cqw;padding:1.6cqw 2.2cqw;font-size:1.85cqw;line-height:1.75;min-height:7.5em}
 #tbox #choices{margin-top:.8cqw}
 
-/* 글자창 꾸밈: 그라데이션 바탕 + 안쪽 실선 + 네 귀퉁이 꺾쇠 + 화자 이름표 */
+/* 글자창 꾸밈: 그라데이션 바탕 + 안쪽 실선 + 네 귀퉁이 꺾쇠 */
 #tbox,.stxt{background:linear-gradient(180deg,rgba(8,12,14,.93) 0%,rgba(0,0,0,.95) 100%);
   border:.3cqw double var(--gy);
   box-shadow:inset 0 0 2.5cqw rgba(170,170,170,.07),0 .35cqw 1.8cqw rgba(0,0,0,.75)}
@@ -190,13 +190,6 @@ button:focus,button:hover{outline:none;background:var(--gy);color:#000;text-shad
     linear-gradient(var(--gy),var(--gy)) 0 100%/2px 1.3cqw no-repeat,
     linear-gradient(var(--gy),var(--gy)) 100% 100%/1.3cqw 2px no-repeat,
     linear-gradient(var(--gy),var(--gy)) 100% 100%/2px 1.3cqw no-repeat}
-#who{position:absolute;top:0;left:2.2cqw;transform:translateY(-52%);z-index:2;
-  background:var(--gy);color:#000;text-shadow:none;font-size:1.4cqw;line-height:1.75;
-  padding:0 .9em;letter-spacing:.12em}
-#who:empty{display:none}
-#tbox.det #who{background:var(--det)}
-#tbox.man #who{background:var(--man)}
-#tbox.both #who{background:var(--lr);color:#000}
 
 /* =========================================================
    폰 대응
@@ -228,19 +221,40 @@ button:focus,button:hover{outline:none;background:var(--gy);color:#000;text-shad
   #win{margin:0;border:0;padding:0;display:flex;flex-direction:column;justify-content:flex-start}
   #cg{position:relative;inset:auto;flex:0 0 50%;width:100%;height:auto;min-height:0;
       object-fit:cover;object-position:center;background:#000;
-      border-bottom:.5cqw double var(--gy);transition:opacity .9s}
+      transition:opacity .9s}
   #cg:not(.on){display:none}
   /* 꺾쇠 테두리가 스크롤로 밀려나지 않게, 창은 고정하고 본문만 스크롤 */
-  #tbox{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;
-        margin:0;border:0;border-radius:0;
-        padding:5cqw 4.5cqw 4cqw;font-size:4.5cqw;box-shadow:inset 0 0 6cqw rgba(170,170,170,.06)}
+  /* 레트로 RPG 창: 계단식 겹테 + 스캔라인 + 금빛 안쪽 액자 + 네 귀퉁이 픽셀 징 */
+  #tbox{flex:1;min-height:0;overflow:visible;display:flex;flex-direction:column;
+        margin:4.5cqw 4cqw 5cqw;padding:5cqw 5.4cqw 5cqw;font-size:4.5cqw;
+        border:0;border-radius:0;
+        background:
+          repeating-linear-gradient(180deg,rgba(255,255,255,.05) 0 1px,transparent 1px 3px),
+          linear-gradient(180deg,rgba(26,38,62,.95) 0%,rgba(9,14,26,.97) 100%);
+        box-shadow:
+          0 0 0 .6cqw #0a1120,
+          0 0 0 1.1cqw #c9a964,
+          0 0 0 1.7cqw #0a1120,
+          0 0 0 2.2cqw #9fb4d8,
+          0 1.4cqw 3cqw rgba(0,0,0,.85),
+          inset 0 0 6cqw rgba(110,160,220,.14)}
   #tbox #txt{flex:1;min-height:0;overflow-y:auto}
   #tbox #choices{flex:0 0 auto}
-  #tbox::before,#tbox::after{inset:1.6cqw}
-  #who{left:4.5cqw;top:1.6cqw;font-size:3cqw;transform:none}
+  /* 안쪽 금빛 액자 */
+  #tbox::before{inset:1.8cqw;border:.35cqw solid rgba(203,170,100,.75);border-radius:0;
+    box-shadow:inset 0 0 0 .35cqw rgba(10,17,32,.9)}
+  /* 네 귀퉁이 픽셀 징 + 위아래 금빛 꺾쇠 */
+  #tbox::after{inset:1.8cqw;--or:#c9a964;--px:1.6cqw;
+    background:
+      linear-gradient(var(--or),var(--or)) 0 0/var(--px) var(--px) no-repeat,
+      linear-gradient(var(--or),var(--or)) 100% 0/var(--px) var(--px) no-repeat,
+      linear-gradient(var(--or),var(--or)) 0 100%/var(--px) var(--px) no-repeat,
+      linear-gradient(var(--or),var(--or)) 100% 100%/var(--px) var(--px) no-repeat,
+      linear-gradient(var(--or),var(--or)) 50% 0/6cqw .35cqw no-repeat,
+      linear-gradient(var(--or),var(--or)) 50% 100%/6cqw .35cqw no-repeat}
   #tbox #choices{margin-top:2cqw}
   #choices button{padding:.45em .6em;margin:.7cqw 0;min-height:44px}
-  #more{right:5cqw;bottom:2cqw;font-size:4cqw}
+  #more{right:9cqw;bottom:8cqw;font-size:4.4cqw;color:#c9a964;text-shadow:0 0 .4em rgba(201,169,100,.6)}
   #cardnum{font-size:26cqw}
   #card .cardsub{font-size:3.4cqw}
 
@@ -284,7 +298,6 @@ button:focus,button:hover{outline:none;background:var(--gy);color:#000;text-shad
   #crt{width:100vw;height:100vh;height:100dvh;max-width:none;aspect-ratio:auto;border-radius:0;box-shadow:none}
   .view{font-size:2.5cqw}
   #tbox{font-size:2.4cqw;min-height:6em;margin:1.2cqw;padding:1.6cqw 2cqw}
-  #who{font-size:1.9cqw}
   .bar{font-size:1.9cqw;line-height:1.7}
   .bar button{padding:.35em .7em;min-height:34px;display:inline-flex;align-items:center}
   .stxt{font-size:2cqw}
@@ -324,7 +337,7 @@ button:focus,button:hover{outline:none;background:var(--gy);color:#000;text-shad
 
   <div id="game" class="view">
     <div class="bar"><span>SEOHYANG.EXE</span><span id="chlabel"></span></div>
-    <div id="win"><img id="cg" alt=""><div id="tbox"><div id="who"></div><div id="txt"></div><div id="choices"></div></div>
+    <div id="win"><img id="cg" alt=""><div id="tbox"><div id="txt"></div><div id="choices"></div></div>
       <div id="split">
         <div class="half" id="hl">
           <img class="bg sun" id="imgSun" alt="">
@@ -711,7 +724,6 @@ const EPI = {
  ]
 };
 const POV_COLOR = { det:'#55ffff', man:'#e09a3a', both:'#ff5555' };
-const POV_NAME = { det:() => U('형사','THE DETECTIVE'), man:() => U('남자','THE MAN'), both:() => U('교차','CROSSED') };
 const HK_NAME = { coat:'외투 주머니', bag:'증거품 봉투', drawer:'서랍' };
 
 /* =========================================================
@@ -1172,7 +1184,6 @@ function startChapter(ch, opts){
   $('#chlabel').textContent = '─ ' + c.n + ' ─';
   $('#txt').classList.remove('det','man'); if (c.pov !== 'both') $('#txt').classList.add(c.pov);
   $('#tbox').classList.remove('det','man','both'); $('#tbox').classList.add(c.pov);
-  $('#who').textContent = POV_NAME[c.pov]();
   const num = $('#cardnum'); num.textContent = c.n; num.style.color = POV_COLOR[c.pov];
   num.style.animation = 'none'; void num.offsetWidth; num.style.animation = '';
   $('#card').classList.add('on'); S.mode = 'card'; sfx('chapter');
@@ -1281,7 +1292,6 @@ function finishType(){
 function choiceLabel(o, k){ return (k+1) + ') ' + T(typeof o.label === 'function' ? o.label(S) : o.label); }
 function redrawText(){
   if (S.src != null && !S.typing && S.target){ full = T(S.src); renderTxt(full); }
-  const c = CHAPTERS[S.ch]; if (c) $('#who').textContent = POV_NAME[c.pov]();
   if (S.mode === 'choice' && S.choiceBox && S.curOpts){
     [...S.choiceBox.children].forEach((b, k) => { b.textContent = choiceLabel(S.curOpts[k], k); });
   }
