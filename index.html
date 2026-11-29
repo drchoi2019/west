@@ -234,7 +234,7 @@ button:focus,button:hover{outline:none;background:var(--gy);color:#000;text-shad
   /* 꺾쇠 테두리가 스크롤로 밀려나지 않게, 창은 고정하고 본문만 스크롤 */
   /* 레트로 RPG 창: 계단식 겹테 + 스캔라인 + 금빛 안쪽 액자 + 네 귀퉁이 픽셀 징 */
   #tbox{flex:1;min-height:0;overflow:visible;display:flex;flex-direction:column;
-        margin:4.5cqw 4cqw 5cqw;padding:5cqw 5.4cqw 5cqw;font-size:4.5cqw;
+        margin:4.5cqw 4cqw 5cqw;padding:4cqw 5.4cqw 4cqw;font-size:4.5cqw;
         border:0;border-radius:0;
         background:
           repeating-linear-gradient(180deg,rgba(255,255,255,.05) 0 1px,transparent 1px 3px),
@@ -260,8 +260,10 @@ button:focus,button:hover{outline:none;background:var(--gy);color:#000;text-shad
       linear-gradient(var(--or),var(--or)) 100% 100%/var(--px) var(--px) no-repeat,
       linear-gradient(var(--or),var(--or)) 50% 0/6cqw .35cqw no-repeat,
       linear-gradient(var(--or),var(--or)) 50% 100%/6cqw .35cqw no-repeat}
-  #tbox #choices{margin-top:2cqw}
-  #choices button{padding:.45em .6em;margin:.7cqw 0;min-height:44px}
+  /* 선택지가 떠 있을 땐 그림칸을 줄여 질문 글을 살린다 */
+  #win:has(#choices:not(:empty)) #cg{flex:0 0 38%}
+  #tbox #choices{margin-top:1.2cqw}
+  #choices button{padding:.25em .5em;margin:.35cqw 0;min-height:40px;line-height:1.35}
   #more{right:9cqw;bottom:8cqw;font-size:4.4cqw;color:#c9a964;text-shadow:0 0 .4em rgba(201,169,100,.6)}
   #cardnum{font-size:26cqw}
   #card .cardsub{font-size:3.4cqw}
@@ -1325,7 +1327,8 @@ function showChoice(it){
       b.onclick = e => { e.stopPropagation(); if (performance.now() < S.armAt) return; pick(o); };
       box.appendChild(b);
     });
-    box.firstChild.focus();
+    box.firstChild.focus({ preventScroll:true });  /* 포커스 스크롤이 위 질문을 밀어 올린다 */
+    $('#txt').scrollTop = 0;
     armChoices(450);
   });
 }
