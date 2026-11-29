@@ -113,6 +113,11 @@ button:focus,button:hover{outline:none;background:var(--gy);color:#000;text-shad
 .sch{margin-top:.8cqw}
 .sch button{display:block;width:100%;color:var(--wh)}
 #choices button:focus,#choices button:hover,.sch button:focus,.sch button:hover{color:#000;background:var(--gy)}
+/* 터치: 갓 뜬 선택지는 잠깐 안 눌리게 (연타 오선택 방지) */
+@media (hover:none) and (pointer:coarse){
+  #choices button,#lch button{transition:opacity .3s}
+  #choices.arming button,#lch.arming button{pointer-events:none;opacity:0}
+}
 .stxt .draft{color:var(--yl)}
 #split.merged #hl{flex-basis:100%}
 #split.merged #hr{flex-basis:0;border:0}
@@ -1155,7 +1160,7 @@ $('#file').addEventListener('change', e => {
 });
 
 /* ---------- 게임 상태 ---------- */
-const S = { ch:0, queue:[], flags:{}, mode:'text', typing:false, review:false, after:null, target:null, preview:false, choiceBox:null, curOpts:null, src:null };
+const S = { ch:0, queue:[], flags:{}, mode:'text', typing:false, review:false, after:null, target:null, preview:false, choiceBox:null, curOpts:null, src:null, armAt:0, armT:null };
 const fresh = () => ({ family:0, doubt:0, lure:0, resign:0, hk:null });
 let tTimer = null, full = '', isDraft = false;
 
@@ -1299,6 +1304,16 @@ function redrawText(){
     [...S.choiceBox.children].forEach((b, k) => { b.textContent = choiceLabel(S.curOpts[k], k); });
   }
 }
+/* 터치에서 연타 중 선택지가 손가락 밑에 솟아 잘못 눌리는 것 방지:
+   뜬 직후 일정 시간 잠그고, 그 사이 화면을 또 두드리면 다시 잠근다 */
+function armChoices(ms){
+  if (!TOUCH) return;
+  const box = S.choiceBox; if (!box) return;
+  S.armAt = performance.now() + ms;
+  box.classList.add('arming');
+  clearTimeout(S.armT);
+  S.armT = setTimeout(() => { if (S.choiceBox === box) box.classList.remove('arming'); }, ms);
+}
 function showChoice(it){
   showText({ t:it.choice, side:it.side }, () => {
     S.mode = 'choice';
@@ -1307,16 +1322,18 @@ function showChoice(it){
     it.options.forEach((o, k) => {
       const b = document.createElement('button');
       b.textContent = choiceLabel(o, k);
-      b.onclick = e => { e.stopPropagation(); pick(o); };
+      b.onclick = e => { e.stopPropagation(); if (performance.now() < S.armAt) return; pick(o); };
       box.appendChild(b);
     });
     box.firstChild.focus();
+    armChoices(450);
   });
 }
 function pick(o){
   sfx('pick');
   for (const k in (o.add||{})) S.flags[k] = (S.flags[k]||0) + o.add[k];
   if (o.set) Object.assign(S.flags, o.set);
+  clearTimeout(S.armT); S.armAt = 0;
   $('#choices').innerHTML = ''; $('#lch').innerHTML = ''; S.choiceBox = null; S.curOpts = null;
   S.queue.unshift(...(o.then||[]));
   if ($('#flags').classList.contains('on')) renderFlags();
@@ -1408,6 +1425,9 @@ document.querySelectorAll('.bar button[data-key]').forEach(b => b.addEventListen
   ({ f:toggleFlags, r:toggleReview, o:toggleOpts, q:openQuit, fs:toggleFs })[b.dataset.key]();
   b.blur();
 }));
+document.addEventListener('pointerdown', e => {
+  if (S.mode === 'choice' && !e.target.closest('button')) armChoices(300);
+}, true);
 $('#game').addEventListener('click', e => {
   if (e.target.closest('button') || e.target.closest('.panel')) return;
   advance();
